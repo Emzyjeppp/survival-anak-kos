@@ -515,8 +515,27 @@ function calculateJournalStatistics(initialCost) {
 }
 
 // RENDER TIPS BASED ON ACTIVE STATE
+const CITY_DISPLAY_NAMES = {
+    yogyakarta: { title: "Jogja", desc: "mahasiswa Jogja" },
+    malang: { title: "Malang", desc: "mahasiswa Malang" },
+    bandung: { title: "Bandung", desc: "mahasiswa Bandung" },
+    depok: { title: "Depok", desc: "mahasiswa Depok" },
+    jakarta: { title: "Jakarta", desc: "mahasiswa Jakarta" }
+};
+
 function renderTips(currentMode) {
     tipsContainer.innerHTML = "";
+    
+    // Update tips title and description dynamically based on selected city
+    const cityInfo = CITY_DISPLAY_NAMES[appState.city] || { title: "Jogja", desc: "mahasiswa Jogja" };
+    const tipsTitleEl = document.getElementById("tips-title-el");
+    const tipsDescEl = document.getElementById("tips-desc-el");
+    if (tipsTitleEl) {
+        tipsTitleEl.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> Tips Survival Anak Kos ${cityInfo.title}`;
+    }
+    if (tipsDescEl) {
+        tipsDescEl.innerText = `Trik cerdas bertahan hidup yang dihimpun dari kearifan lokal ${cityInfo.desc}.`;
+    }
     
     // Filter tips based on current state (mode, magicCom availability, and city)
     const filtered = TIPS_POOL.filter(tip => {
@@ -530,8 +549,14 @@ function renderTips(currentMode) {
         return true;
     });
     
-    // If no specific tips match, load default basic tips
-    const displayList = filtered.length > 0 ? filtered : TIPS_POOL.slice(0, 4);
+    // If no specific tips match, load default basic tips (but filter out magic com tips if user has no magic com)
+    let displayList = filtered;
+    if (displayList.length === 0) {
+        displayList = TIPS_POOL.slice(0, 4).filter(tip => {
+            if (tip.magicCom !== null && tip.magicCom !== appState.hasRiceCooker) return false;
+            return true;
+        });
+    }
     
     displayList.forEach(tip => {
         const card = document.createElement("div");
