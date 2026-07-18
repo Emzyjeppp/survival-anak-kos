@@ -402,6 +402,13 @@ body::before {
     transition: var(--transition-smooth);
 }
 
+.toggle-card.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+    background: rgba(41, 33, 20, 0.04);
+}
+
 .toggle-card:hover {
     border-color: var(--ink-soft);
     background: rgba(178, 59, 46, 0.03);

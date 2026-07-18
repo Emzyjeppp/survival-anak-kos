@@ -215,6 +215,18 @@ function setupEventListeners() {
 
 // CALCULATE & RENDER ALL
 function recalculate() {
+    // Sync stock toggle state with magic com
+    const stockCard = stockToggle.closest(".toggle-card");
+    if (!appState.hasRiceCooker) {
+        appState.hasStock = false;
+        stockToggle.checked = false;
+        stockToggle.disabled = true;
+        if (stockCard) stockCard.classList.add("disabled");
+    } else {
+        stockToggle.disabled = false;
+        if (stockCard) stockCard.classList.remove("disabled");
+    }
+
     const mult = CITY_MULTIPLIERS[appState.city] || 1.0;
     
     // 1. Calculate general stats
