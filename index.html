@@ -10,7 +10,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
     
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -24,11 +24,10 @@
         <header class="app-header">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <svg viewBox="0 0 100 100" class="svg-logo" style="transform: rotate(-6deg);">
-                        <circle cx="50" cy="50" r="44" fill="none" stroke="#26201A" stroke-width="4" />
-                        <circle cx="50" cy="50" r="35" fill="none" stroke="#B23B2E" stroke-width="2" stroke-dasharray="3 4" />
-                        <text x="50" y="45" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#26201A">SK</text>
-                        <text x="50" y="66" text-anchor="middle" font-family="'Space Mono', monospace" font-weight="700" font-size="9" letter-spacing="1" fill="#B23B2E">TGL TUA</text>
+                    <svg viewBox="0 0 100 100" class="svg-logo">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#26201A" stroke-width="1.5" />
+                        <text x="50" y="48" text-anchor="middle" font-family="'Lora', serif" font-weight="500" font-size="28" fill="#26201A">SK</text>
+                        <text x="50" y="70" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="600" font-size="7" letter-spacing="1" fill="#6C6250">TGL TUA</text>
                     </svg>
                 </div>
                 <div class="logo-text">
@@ -38,7 +37,7 @@
             </div>
             
             <div class="city-selector-wrapper">
-                <label for="city-select"><i class="fa-solid fa-location-dot"></i> Kota:</label>
+                <span class="city-prefix">KOTA:</span>
                 <select id="city-select">
                     <option value="yogyakarta" selected>Yogyakarta (Indeks: 1.0)</option>
                     <option value="malang">Malang (Indeks: 1.1)</option>
