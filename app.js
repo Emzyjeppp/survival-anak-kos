@@ -1,0 +1,526 @@
+// CONFIGURATION & STATIC DATA
+const CITY_MULTIPLIERS = {
+    yogyakarta: 1.0,
+    malang: 1.1,
+    bandung: 1.3,
+    depok: 1.4,
+    jakarta: 1.8
+};
+
+const TIPS_POOL = [
+    {
+        id: "drink",
+        title: "Bawa Minum Sendiri",
+        icon: "fa-solid fa-bottle-water",
+        text: "Hindari membeli es teh manis atau minuman perasa di warung. Minta air putih hangat gratis (jika ada) atau bawa botol minum sendiri dari kos untuk hemat Rp3.000 - Rp4.000 per makan.",
+        modes: ["safe", "warning", "critical", "extreme"],
+        magicCom: null
+    },
+    {
+        id: "karbo",
+        title: "Taktik Karbohidrat Ekstra",
+        icon: "fa-solid fa-bowl-rice",
+        text: "Saat makan di warteg atau burjo, mintalah porsi nasi yang lebih banyak (seringkali gratis atau hanya tambah Rp1.000). Karbohidrat ekstra akan menunda lapar hingga jadwal makan berikutnya.",
+        modes: ["warning", "critical", "extreme"],
+        magicCom: null
+    },
+    {
+        id: "kuah",
+        title: "Minta Kuah Banjir Gratis",
+        icon: "fa-solid fa-soup",
+        text: "Minta nasi putih disiram aneka kuah (kuah lodeh, sop, kari, atau bumbu rendang) yang banyak. Di warteg, kuah siram ini 100% gratis dan sudah cukup membuat nasi gurih meskipun tanpa lauk mahal.",
+        modes: ["critical", "extreme"],
+        magicCom: null
+    },
+    {
+        id: "rebus-telur",
+        title: "Rebus Telur Hemat Energi",
+        icon: "fa-solid fa-egg",
+        text: "Cuci telur mentah sampai bersih, lalu masukkan langsung ke panci rice cooker bersama beras yang sedang dimasak. Telur akan matang sempurna berbarengan dengan nasi tanpa butuh alat masak tambahan.",
+        modes: ["safe", "warning", "critical", "extreme"],
+        magicCom: true
+    },
+    {
+        id: "goreng-magic",
+        title: "Menggoreng di Rice Cooker",
+        icon: "fa-solid fa-fire-burner",
+        text: "Panci rice cooker anti lengket (teflon) bisa digunakan untuk ceplok/dadar telur atau goreng tahu. Oleskan sedikit mentega atau minyak goreng di dasar panci, lalu nyalakan mode 'Cook'.",
+        modes: ["safe", "warning", "critical", "extreme"],
+        magicCom: true
+    },
+    {
+        id: "puasa",
+        title: "Puasa Sunnah",
+        icon: "fa-solid fa-moon",
+        text: "Manfaatkan puasa Senin & Kamis. Selain bernilai ibadah, puasa sangat efektif memangkas anggaran makan siang. Sahur dan berbuka bisa dirapel dengan menu hemat di kos.",
+        modes: ["critical", "extreme"],
+        magicCom: null
+    },
+    {
+        id: "seminar",
+        title: "Berburu Seminar & Rapat",
+        icon: "fa-solid fa-school",
+        text: "Pantau info BEM, seminar nasional, rapat UKM, atau sidang skripsi senior. Biasanya ada sisa nasi kotak atau setidaknya gorengan dan air mineral gratis yang lumayan untuk mengganjal perut.",
+        modes: ["safe", "warning", "critical", "extreme"],
+        magicCom: null
+    },
+    {
+        id: "angkringan",
+        title: "Strategi Angkringan Malam",
+        icon: "fa-solid fa-store",
+        text: "Nasi kucing angkringan Jogja (biasanya Rp3.000 per bungkus) ditambah 2 gorengan dan kuah jahe hangat adalah solusi penyelamat perut lapar di malam hari dengan modal di bawah Rp10.000.",
+        modes: ["warning", "critical", "extreme"],
+        magicCom: null,
+        city: "yogyakarta"
+    },
+    {
+        id: "rapel",
+        title: "Makan Dirapel (2x Sehari)",
+        icon: "fa-solid fa-arrows-to-dot",
+        text: "Sesuaikan jam makanmu: makan berat pertama di jam 11:00 siang (dirapel untuk sarapan & makan siang), dan makan berat kedua di jam 18:00 sore. Sisa budget kecil di malam hari bisa untuk gorengan.",
+        modes: ["critical", "extreme"],
+        magicCom: false
+    }
+];
+
+// STATE MANAGEMENT
+let appState = {
+    money: 133000,
+    days: 10,
+    hasRiceCooker: true,
+    hasStock: false,
+    city: "yogyakarta",
+    journal: [] // Array of { day: 1, spent: 7800, isChecked: false, result: 'survived' }
+};
+
+// DOM ELEMENTS
+const moneyInput = document.getElementById("money-input");
+const daysInput = document.getElementById("days-input");
+const daysVal = document.getElementById("days-val");
+const riceCookerToggle = document.getElementById("rice-cooker-toggle");
+const stockToggle = document.getElementById("stock-toggle");
+const citySelect = document.getElementById("city-select");
+
+const statusCard = document.getElementById("status-card");
+const statusBadge = document.getElementById("status-badge");
+const dailyAllowanceVal = document.getElementById("daily-allowance-val");
+const survivalRatingVal = document.getElementById("survival-rating-val");
+const statusBar = document.getElementById("status-bar");
+const statusMessage = document.getElementById("status-message");
+
+const initialPurchaseSection = document.getElementById("initial-purchase-section");
+const initialShoppingList = document.getElementById("initial-shopping-list");
+const totalInitialVal = document.getElementById("total-initial-val");
+const remainingLaukTotal = document.getElementById("remaining-lauk-total");
+const dailyLaukVal = document.getElementById("daily-lauk-val");
+const laukMenuText = document.getElementById("lauk-menu-text");
+
+const daysGrid = document.getElementById("days-grid");
+const daysSurvivedCount = document.getElementById("days-survived-count");
+const totalSpentVal = document.getElementById("total-spent-val");
+const remainingBalanceVal = document.getElementById("remaining-balance-val");
+const resetJournalBtn = document.getElementById("reset-journal-btn");
+
+const tipsContainer = document.getElementById("tips-container");
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabContents = document.querySelectorAll(".tab-content");
+
+// INITIALIZATION
+document.addEventListener("DOMContentLoaded", () => {
+    loadStateFromStorage();
+    setupEventListeners();
+    recalculate();
+});
+
+// LOAD STATE
+function loadStateFromStorage() {
+    const savedState = localStorage.getItem("survival_kos_state");
+    if (savedState) {
+        try {
+            const parsed = JSON.parse(savedState);
+            appState = { ...appState, ...parsed };
+            
+            // Sync UI inputs
+            moneyInput.value = appState.money;
+            daysInput.value = appState.days;
+            daysVal.innerText = `${appState.days} Hari`;
+            riceCookerToggle.checked = appState.hasRiceCooker;
+            stockToggle.checked = appState.hasStock;
+            citySelect.value = appState.city;
+        } catch (e) {
+            console.error("Error reading saved localStorage state:", e);
+        }
+    }
+}
+
+// SAVE STATE
+function saveStateToStorage() {
+    localStorage.setItem("survival_kos_state", JSON.stringify(appState));
+}
+
+// EVENT LISTENERS
+function setupEventListeners() {
+    moneyInput.addEventListener("input", (e) => {
+        appState.money = parseInt(e.target.value) || 0;
+        recalculate();
+    });
+    
+    daysInput.addEventListener("input", (e) => {
+        const val = parseInt(e.target.value);
+        appState.days = val;
+        daysVal.innerText = `${val} Hari`;
+        recalculate();
+    });
+    
+    riceCookerToggle.addEventListener("change", (e) => {
+        appState.hasRiceCooker = e.target.checked;
+        recalculate();
+    });
+    
+    stockToggle.addEventListener("change", (e) => {
+        appState.hasStock = e.target.checked;
+        recalculate();
+    });
+    
+    citySelect.addEventListener("change", (e) => {
+        appState.city = e.target.value;
+        recalculate();
+    });
+    
+    resetJournalBtn.addEventListener("click", () => {
+        if (confirm("Apakah kamu yakin ingin me-reset jurnal pengeluaran harianmu?")) {
+            resetJournal();
+        }
+    });
+
+    // TABS SYSTEM
+    tabButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            tabButtons.forEach(b => b.classList.remove("active"));
+            tabContents.forEach(c => c.classList.remove("active"));
+            
+            btn.classList.add("active");
+            const targetTab = document.getElementById(btn.dataset.tab);
+            if (targetTab) {
+                targetTab.classList.add("active");
+            }
+        });
+    });
+}
+
+// CALCULATE & RENDER ALL
+function recalculate() {
+    const mult = CITY_MULTIPLIERS[appState.city] || 1.0;
+    
+    // 1. Calculate general stats
+    const totalCash = appState.money;
+    const totalDays = appState.days;
+    const dailyRawBudget = totalDays > 0 ? (totalCash / totalDays) : 0;
+    
+    // Determine Survival Mode
+    let mode = "safe";
+    let statusText = "Mode Standar";
+    let rating = "Napas Lega 😊";
+    let message = "";
+    let colorClass = "safe";
+    
+    const limitSafe = 30000 * mult;
+    const limitHemat = 15000 * mult;
+    const limitKritis = 10000 * mult;
+    
+    if (dailyRawBudget >= limitSafe) {
+        mode = "safe";
+        statusText = "Mode Standar";
+        rating = "Napas Lega 😊";
+        message = "Anggaranmu aman! Kamu bisa makan teratur 3 kali sehari di warung rames atau burjo dengan tenang.";
+        colorClass = "safe";
+    } else if (dailyRawBudget >= limitHemat) {
+        mode = "warning";
+        statusText = "Mode Hemat";
+        rating = "Harus Waspada 🤨";
+        message = "Budget mulai menipis. Sebaiknya kurangi jajan cemilan atau minum es manis. Makan rames dasar atau gorengan jadi andalan.";
+        colorClass = "warning";
+    } else if (dailyRawBudget >= limitKritis) {
+        mode = "critical";
+        statusText = "Mode Kritis";
+        rating = "Survival Siaga 🥺";
+        message = "Dompet krisis! Jika punya rice cooker, segera belanja bahan pokok di kosan agar anggaran lauk harian tetap rasional.";
+        colorClass = "critical";
+    } else {
+        mode = "extreme";
+        statusText = "Mode Ekstrem";
+        rating = "Survival Akut 💀";
+        message = "DARURAT! Anggaran harianmu sangat kecil. Kamu harus berstrategi ketat dengan nasi kuah gratis, puasa, atau cari sisa makanan seminar.";
+        colorClass = "extreme";
+    }
+    
+    // Update Theme Color Variables dynamically (muted "ink stamp" palette)
+    let themeColor = "#2F6B4F"; // Safe — stamp green
+    if (mode === "warning") themeColor = "#B67F1E"; // Warning — mustard ink
+    if (mode === "critical") themeColor = "#C2571B"; // Critical — burnt orange ink
+    if (mode === "extreme") themeColor = "#B23B2E"; // Extreme — stamp red
+
+    document.documentElement.style.setProperty('--accent', themeColor);
+    document.documentElement.style.setProperty('--accent-glow', themeColor + '29');
+    
+    // Update Dashboard UI
+    statusBadge.innerText = statusText;
+    statusBadge.style.backgroundColor = themeColor;
+    dailyAllowanceVal.innerText = formatRupiah(Math.round(dailyRawBudget));
+    survivalRatingVal.innerText = rating;
+    survivalRatingVal.style.color = themeColor;
+    statusMessage.innerText = message;
+    
+    // Set Status Bar Width
+    const percent = Math.min(100, Math.max(5, (dailyRawBudget / (45000 * mult)) * 100));
+    statusBar.style.width = `${percent}%`;
+    statusBar.style.backgroundColor = themeColor;
+    
+    // Manage alert pulsing for extreme mode
+    statusCard.className = "status-card";
+    if (mode === "extreme") {
+        statusCard.classList.add("extreme");
+    }
+    
+    // 2. Shopping Plan Logic (Tab 1)
+    let initialList = [];
+    let initialTotalCost = 0;
+    
+    // Base prices (Yogyakarta)
+    const prices = {
+        beras: Math.round(24000 * mult), // 1.5kg
+        telur: Math.round(15000 * mult), // 1/2 kg
+        mi: Math.round(10000 * mult)     // 3 packs + bonus
+    };
+    
+    if (appState.hasRiceCooker && !appState.hasStock) {
+        // Recommend initial shopping to secure carbs & protein
+        initialList = [
+            { name: "Beras (1.5 kg)", price: prices.beras },
+            { name: "Telur (1/2 kg, ~8 butir)", price: prices.telur },
+            { name: "Mi Instan (3 bungkus) & Kecap", price: prices.mi }
+        ];
+        initialTotalCost = prices.beras + prices.telur + prices.mi;
+        
+        // Check if cash is enough for initial purchase
+        if (totalCash <= initialTotalCost) {
+            // Cash is too small, cancel initial purchase recommendation
+            initialList = [];
+            initialTotalCost = 0;
+        }
+    }
+    
+    // Render initial shopping list
+    initialShoppingList.innerHTML = "";
+    if (initialList.length > 0) {
+        initialPurchaseSection.style.display = "block";
+        initialList.forEach(item => {
+            const li = document.createElement("li");
+            li.className = "shopping-item";
+            li.innerHTML = `
+                <span class="item-name">${item.name}</span>
+                <span class="item-price">${formatRupiah(item.price)}</span>
+            `;
+            initialShoppingList.appendChild(li);
+        });
+        totalInitialVal.innerText = formatRupiah(initialTotalCost);
+    } else {
+        initialPurchaseSection.style.display = "none";
+        totalInitialVal.innerText = "Rp0";
+    }
+    
+    // Lauk calculations
+    const remainingLaukSum = Math.max(0, totalCash - initialTotalCost);
+    const dailyLaukSum = totalDays > 0 ? (remainingLaukSum / totalDays) : 0;
+    
+    remainingLaukTotal.innerText = formatRupiah(remainingLaukSum);
+    dailyLaukVal.innerText = formatRupiah(Math.round(dailyLaukSum));
+    
+    // Lauk Menu text recommendations
+    let laukMenuRecommendation = "";
+    if (appState.hasRiceCooker) {
+        if (dailyLaukSum >= 15000 * mult) {
+            laukMenuRecommendation = "Nasi aman di kos. Kamu bisa makan protein warteg mewah (Ayam/Ikan) seharga Rp12.000 - Rp15.000 ditambah sayur hangat.";
+        } else if (dailyLaukSum >= 8000 * mult) {
+            laukMenuRecommendation = "Nasi aman di kos. Kamu bisa beli sayur matang porsi sedang (Rp4.000) dan tahu/tempe/telur dadar warteg (Rp4.000) untuk dibagi 2x makan.";
+        } else if (dailyLaukSum >= 4000 * mult) {
+            laukMenuRecommendation = "Nasi aman di kos. Beli kuah sayur rames (Rp2.000) ditambah tempe bacem atau telur rebus masakan sendiri di rice cooker (dari stok telur modal awal).";
+        } else {
+            laukMenuRecommendation = "Nasi aman di kos. Kamu harus mengandalkan telur rebus dari modal awal atau lauk tempe/gorengan paling murah sekali sehari.";
+        }
+    } else {
+        // No rice cooker
+        if (dailyRawBudget >= 30000 * mult) {
+            laukMenuRecommendation = "Makan di luar aman. Bisa beli nasi rames komplit/nasi ayam di burjo atau warteg 3 kali sehari.";
+        } else if (dailyRawBudget >= 15000 * mult) {
+            laukMenuRecommendation = "Makan 2 kali sehari di warteg. Pilih menu nasi sayur + tempe/tahu bacem (sekitar Rp10.000 per porsi). Bawa minum air dari kos.";
+        } else if (dailyRawBudget >= 8000 * mult) {
+            laukMenuRecommendation = "Beli nasi rames paling hemat di warteg (Rp8.000), dirapel makan 1-2 kali sehari. Beli nasi kucing angkringan di malam hari.";
+        } else {
+            laukMenuRecommendation = "Makan berat hanya 1x sehari di sore hari (dirapel). Beli nasi putih lalu minta siram aneka bumbu/kuah kuah yang banyak + 2 gorengan (Rp7.000 total).";
+        }
+    }
+    laukMenuText.innerText = laukMenuRecommendation;
+    
+    // 3. Sync & Render Journal (Tab 2)
+    syncJournalState(totalDays, Math.round(dailyLaukSum), initialTotalCost);
+    
+    // 4. Render Tips (Tab 3)
+    renderTips(mode);
+    
+    // Save state
+    saveStateToStorage();
+}
+
+// SYNC JOURNAL DAY CARDS WITH STATE
+function syncJournalState(totalDays, dailyLaukLimit, initialCost) {
+    // If journal length is different, resize it while preserving checks
+    if (appState.journal.length !== totalDays) {
+        const oldJournal = [...appState.journal];
+        appState.journal = [];
+        
+        for (let d = 1; d <= totalDays; d++) {
+            const found = oldJournal.find(j => j.day === d);
+            if (found) {
+                appState.journal.push(found);
+            } else {
+                appState.journal.push({
+                    day: d,
+                    spent: dailyLaukLimit,
+                    isChecked: false,
+                    result: 'survived'
+                });
+            }
+        }
+    }
+    
+    // Render journal grid HTML
+    daysGrid.innerHTML = "";
+    appState.journal.forEach(j => {
+        const card = document.createElement("div");
+        card.className = "day-card";
+        if (j.isChecked) {
+            card.classList.add(j.result === "survived" ? "survived" : "failed");
+        }
+        
+        card.innerHTML = `
+            <span class="day-label">Hari ${j.day}</span>
+            <span class="day-limit">Batas Lauk: ${formatRupiah(dailyLaukLimit)}</span>
+            <div class="day-input-wrapper">
+                <span>Rp</span>
+                <input type="number" class="day-spend-input" value="${j.spent}" min="0" step="500" ${j.isChecked ? 'disabled' : ''}>
+            </div>
+            <div class="day-actions">
+                <button class="btn-checkbox" data-day="${j.day}">
+                    <i class="${j.isChecked ? 'fa-solid fa-square-check' : 'fa-regular fa-square'}"></i> 
+                    ${j.isChecked ? 'Log!' : 'Selesai'}
+                </button>
+            </div>
+        `;
+        
+        // Add events to input
+        const input = card.querySelector(".day-spend-input");
+        input.addEventListener("change", (e) => {
+            const value = parseInt(e.target.value) || 0;
+            j.spent = value;
+            saveStateToStorage();
+        });
+        
+        // Add events to checkbox button
+        const checkBtn = card.querySelector(".btn-checkbox");
+        checkBtn.addEventListener("click", () => {
+            toggleDayLog(j.day, input, dailyLaukLimit);
+        });
+        
+        daysGrid.appendChild(card);
+    });
+    
+    calculateJournalStatistics(initialCost);
+}
+
+// TOGGLE LOG FOR A SPECIFIC DAY
+function toggleDayLog(dayNum, inputElem, limit) {
+    const j = appState.journal.find(x => x.day === dayNum);
+    if (!j) return;
+    
+    if (j.isChecked) {
+        // Uncheck
+        j.isChecked = false;
+        j.result = "survived";
+    } else {
+        // Check
+        j.isChecked = true;
+        const spentVal = parseInt(inputElem.value) || 0;
+        j.spent = spentVal;
+        j.result = spentVal <= limit ? "survived" : "failed";
+    }
+    
+    recalculate();
+}
+
+// RESET JOURNAL LOGS
+function resetJournal() {
+    appState.journal = [];
+    recalculate();
+}
+
+// JOURNAL STATS CALCULATIONS
+function calculateJournalStatistics(initialCost) {
+    let daysSurvived = 0;
+    let totalSpent = initialCost; // Initial grocery purchase is part of the spend
+    
+    appState.journal.forEach(j => {
+        if (j.isChecked) {
+            daysSurvived++;
+            totalSpent += j.spent;
+        }
+    });
+    
+    const remainingRealBalance = Math.max(0, appState.money - totalSpent);
+    
+    daysSurvivedCount.innerText = `${daysSurvived} / ${appState.days}`;
+    totalSpentVal.innerText = formatRupiah(totalSpent);
+    remainingBalanceVal.innerText = formatRupiah(remainingRealBalance);
+}
+
+// RENDER TIPS BASED ON ACTIVE STATE
+function renderTips(currentMode) {
+    tipsContainer.innerHTML = "";
+    
+    // Filter tips based on current state (mode, magicCom availability, and city)
+    const filtered = TIPS_POOL.filter(tip => {
+        // Match mode
+        if (!tip.modes.includes(currentMode)) return false;
+        // Match magic com
+        if (tip.magicCom !== null && tip.magicCom !== appState.hasRiceCooker) return false;
+        // Match city
+        if (tip.city && tip.city !== appState.city) return false;
+        
+        return true;
+    });
+    
+    // If no specific tips match, load default basic tips
+    const displayList = filtered.length > 0 ? filtered : TIPS_POOL.slice(0, 4);
+    
+    displayList.forEach(tip => {
+        const card = document.createElement("div");
+        card.className = "tip-card";
+        card.innerHTML = `
+            <div class="tip-icon"><i class="${tip.icon}"></i></div>
+            <div class="tip-content">
+                <h4>${tip.title}</h4>
+                <p>${tip.text}</p>
+            </div>
+        `;
+        tipsContainer.appendChild(card);
+    });
+}
+
+// HELPER: CURRENCY FORMATTING
+function formatRupiah(number) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+    }).format(number);
+}
