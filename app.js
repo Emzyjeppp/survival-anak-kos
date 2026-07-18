@@ -115,6 +115,11 @@ const remainingLaukTotal = document.getElementById("remaining-lauk-total");
 const dailyLaukVal = document.getElementById("daily-lauk-val");
 const laukMenuText = document.getElementById("lauk-menu-text");
 
+const laukTitleEl = document.getElementById("lauk-title-el");
+const laukDescEl = document.getElementById("lauk-desc-el");
+const laukRemainingLabel = document.getElementById("lauk-remaining-label");
+const laukDailyLabel = document.getElementById("lauk-daily-label");
+
 const daysGrid = document.getElementById("days-grid");
 const daysSurvivedCount = document.getElementById("days-survived-count");
 const totalSpentVal = document.getElementById("total-spent-val");
@@ -335,6 +340,19 @@ function recalculate() {
     
     remainingLaukTotal.innerText = formatRupiah(remainingLaukSum);
     dailyLaukVal.innerText = formatRupiah(Math.round(dailyLaukSum));
+
+    // Dynamic labels based on magic com status
+    if (appState.hasRiceCooker) {
+        laukTitleEl.innerHTML = `<i class="fa-solid fa-utensils"></i> Jatah Lauk Harian Matang`;
+        laukDescEl.innerText = "Setelah belanja awal, sisa uang digunakan untuk beli lauk matang/sayur per hari.";
+        laukRemainingLabel.innerText = "Sisa Anggaran Lauk:";
+        laukDailyLabel.innerText = "Budget Lauk / Hari:";
+    } else {
+        laukTitleEl.innerHTML = `<i class="fa-solid fa-utensils"></i> Anggaran Makan Harian Matang`;
+        laukDescEl.innerText = "Tanpa alat masak, seluruh uang digunakan untuk membeli makanan matang (nasi + lauk) per hari.";
+        laukRemainingLabel.innerText = "Sisa Anggaran Makan:";
+        laukDailyLabel.innerText = "Budget Makan / Hari:";
+    }
     
     // Lauk Menu text recommendations
     let laukMenuRecommendation = "";
@@ -395,6 +413,7 @@ function syncJournalState(totalDays, dailyLaukLimit, initialCost) {
     }
     
     // Render journal grid HTML
+    const limitLabel = appState.hasRiceCooker ? "Batas Lauk" : "Batas Makan";
     daysGrid.innerHTML = "";
     appState.journal.forEach(j => {
         const card = document.createElement("div");
@@ -405,7 +424,7 @@ function syncJournalState(totalDays, dailyLaukLimit, initialCost) {
         
         card.innerHTML = `
             <span class="day-label">Hari ${j.day}</span>
-            <span class="day-limit">Batas Lauk: ${formatRupiah(dailyLaukLimit)}</span>
+            <span class="day-limit">${limitLabel}: ${formatRupiah(dailyLaukLimit)}</span>
             <div class="day-input-wrapper">
                 <span>Rp</span>
                 <input type="number" class="day-spend-input" value="${j.spent}" min="0" step="500" ${j.isChecked ? 'disabled' : ''}>
