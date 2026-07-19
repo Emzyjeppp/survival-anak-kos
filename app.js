@@ -572,6 +572,91 @@ function renderTips(currentMode) {
     });
 }
 
+// ============================================================
+// SOS EMERGENCY LOGIC
+// ============================================================
+let activeSosStyle = "lucu";
+
+const sosModal = document.getElementById("sos-modal");
+const sosTriggerBtn = document.getElementById("sos-trigger-btn");
+const closeSosBtn = document.getElementById("close-sos-btn");
+const copySosBtn = document.getElementById("copy-sos-btn");
+const waSosBtn = document.getElementById("wa-sos-btn");
+const sosPreviewText = document.getElementById("sos-preview-text");
+const styleTabs = document.querySelectorAll(".style-tab");
+
+if (sosTriggerBtn) {
+    sosTriggerBtn.addEventListener("click", () => {
+        updateSosMessage();
+        sosModal.style.display = "flex";
+    });
+}
+
+if (closeSosBtn) {
+    closeSosBtn.addEventListener("click", () => {
+        sosModal.style.display = "none";
+    });
+}
+
+// Close when clicking outside content
+window.addEventListener("click", (e) => {
+    if (e.target === sosModal) {
+        sosModal.style.display = "none";
+    }
+});
+
+// Style Tabs Switcher
+styleTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        styleTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeSosStyle = tab.dataset.style;
+        updateSosMessage();
+    });
+});
+
+// Update SOS Message based on active state variables
+function updateSosMessage() {
+    const cash = appState.money;
+    const days = appState.days;
+    const dailyRaw = days > 0 ? Math.round(cash / days) : 0;
+    const cityCapitalized = appState.city.charAt(0).toUpperCase() + appState.city.slice(1);
+    
+    let message = "";
+    
+    if (activeSosStyle === "lucu") {
+        message = `Panggilan darurat dari ${cityCapitalized}! 🚨\n\nInfo Keuangan Kos:\n• Sisa dana: ${formatRupiah(cash)}\n• Hari bertahan: ${days} hari lagi\n• Budget harian riil: ${formatRupiah(dailyRaw)} / hari\n\nKondisi saat ini sangat genting, mendekati mode puasa berturut-turut. Kalau dompetmu lagi tebal, pinjam dulu seratus ya? Nanti langsung diganti pas kiriman mendarat! 🙏😭 #SurvivalKos`;
+    } else if (activeSosStyle === "akademik") {
+        message = `Yth. Rekan Terdekat,\n\nBerdasarkan kalkulasi laporan neraca keuangan harian saya di ${cityCapitalized}, terdapat ketidakseimbangan likuiditas yang signifikan:\n• Sisa Saldo: ${formatRupiah(cash)}\n• Periode Bertahan: ${days} hari\n• Alokasi Dana Efektif: ${formatRupiah(dailyRaw)} / hari\n\nSehubungan dengan hal tersebut, apabila terdapat kelonggaran finansial, saya bermaksud mengajukan pinjaman jangka pendek sebesar Rp100.000 untuk menstabilkan konsumsi dasar. Atas perhatian dan bantuannya, saya ucapkan terima kasih.`;
+    } else {
+        // ortu
+        message = `Assalamualaikum Wr. Wb. Ibu/Bapak,\n\nSemoga Ibu dan Bapak selalu dalam keadaan sehat dan dilancarkan rezekinya. Aamiin.\n\nSekadar mengabarkan kondisi di kos ${cityCapitalized}, saat ini sisa uang bulanan tinggal ${formatRupiah(cash)} untuk digunakan selama ${days} hari ke depan (sekitar ${formatRupiah(dailyRaw)} per hari).\n\nJika ada kelonggaran rezeki, mohon bantuan kirimannya dipercepat sedikit nggih Pak/Bu. Mohon maaf mengganggu waktunya, terima kasih banyak sebelumnya.`;
+    }
+    
+    sosPreviewText.innerText = message;
+    
+    // Update WA link
+    if (waSosBtn) {
+        waSosBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    }
+}
+
+// Copy to Clipboard
+if (copySosBtn) {
+    copySosBtn.addEventListener("click", () => {
+        const text = sosPreviewText.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const origText = copySosBtn.innerHTML;
+            copySosBtn.innerHTML = `<i class="fa-solid fa-check"></i> Berhasil Disalin!`;
+            setTimeout(() => {
+                copySosBtn.innerHTML = origText;
+            }, 2000);
+        }).catch(err => {
+            console.error("Gagal menyalin teks: ", err);
+        });
+    });
+}
+
 // HELPER: CURRENCY FORMATTING
 function formatRupiah(number) {
     return new Intl.NumberFormat('id-ID', {

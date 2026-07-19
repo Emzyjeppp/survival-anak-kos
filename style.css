@@ -1233,6 +1233,286 @@ input:checked + .slider-toggle:before {
     }
 }
 
+/* ============================================================
+   SOS EMERGENCY COMPONENT
+   ============================================================ */
+.sos-card {
+    background: rgba(188, 76, 27, 0.04);
+    border: 1.5px dashed #bd4c1b;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: var(--transition-smooth);
+}
+
+.sos-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #bd4c1b;
+    letter-spacing: 0.5px;
+}
+
+.blink-red {
+    color: #b23b2e;
+    animation: simple-pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes simple-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.sos-desc {
+    font-family: var(--font-hand);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+}
+
+.btn-sos {
+    background: #bd4c1b;
+    color: #f8f3e6;
+    border: 1px solid #9c3c13;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(188, 76, 27, 0.15);
+}
+
+.btn-sos:hover {
+    background: #a33f14;
+    transform: translateY(-1px);
+}
+
+.btn-sos:active {
+    transform: translateY(1px);
+}
+
+/* SOS MODAL OVERLAY */
+.sos-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 36, 28, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fade-in-modal 0.25s ease-out forwards;
+}
+
+@keyframes fade-in-modal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.sos-modal-content {
+    background: var(--paper-alt);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 540px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slide-up-modal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slide-up-modal {
+    from { transform: translateY(20px) scale(0.98); }
+    to { transform: translateY(0) scale(1); }
+}
+
+.sos-modal-header {
+    background: #bd4c1b;
+    color: #f8f3e6;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sos-modal-header h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.close-modal-btn {
+    background: transparent;
+    border: none;
+    color: #f8f3e6;
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0.8;
+    transition: var(--transition-smooth);
+}
+
+.close-modal-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.sos-modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.warning-alert {
+    background: rgba(242, 194, 48, 0.12);
+    border-left: 3px solid var(--stabilo);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+}
+
+.sos-style-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sos-style-selector label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+}
+
+.style-btns-row {
+    display: flex;
+    gap: 6px;
+}
+
+.style-tab {
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--ink-mute);
+    padding: 8px 10px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.style-tab:hover {
+    color: var(--ink);
+    border-color: var(--ink-soft);
+}
+
+.style-tab.active {
+    background: #bd4c1b;
+    color: #f8f3e6;
+    border-color: #bd4c1b;
+}
+
+.sos-preview-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sos-paper-preview {
+    background: #fff;
+    border: 1px solid var(--ink-mute);
+    padding: 16px;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    min-height: 120px;
+    display: flex;
+    background-image: repeating-linear-gradient(#fff 0px, #fff 23px, #e8f0fe 24px);
+    line-height: 24px;
+}
+
+.preview-ink {
+    font-family: var(--font-hand);
+    font-size: 17px;
+    color: #1a237e; /* Blue ink pen feel */
+    width: 100%;
+    white-space: pre-wrap;
+    padding-top: 4px;
+}
+
+.btn-copy {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: var(--transition-smooth);
+}
+
+.btn-copy:hover {
+    background: var(--paper-alt);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.sos-actions-row {
+    margin-top: 4px;
+}
+
+.btn-wa-share {
+    background: #25d366;
+    color: #fff;
+    border: 1px solid #1ebe57;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 11px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.btn-wa-share:hover {
+    background: #20ba5a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgba(37, 211, 102, 0.3);
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .status-card.extreme,

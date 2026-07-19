@@ -113,6 +113,16 @@
                             </label>
                         </div>
                     </div>
+
+                    <!-- SOS EMERGENCY CARD -->
+                    <div class="sos-card" id="sos-card">
+                        <div class="sos-card-header">
+                            <i class="fa-solid fa-circle-exclamation blink-red"></i>
+                            <span>FITUR DARURAT TANGGAL TUA</span>
+                        </div>
+                        <p class="sos-desc">Sisa uang menipis? Gunakan generator pesan bantuan/pinjaman cepat (SOS) untuk dikirim ke keluarga atau teman dekat.</p>
+                        <button id="sos-trigger-btn" class="btn btn-sos"><i class="fa-solid fa-bell"></i> PANCARKAN SOS!</button>
+                    </div>
                 </div>
             </section>
 
@@ -235,7 +245,44 @@
             <p>&copy; 2026 Survival Anak Kos App. Dibuat dengan penuh rasa empati anak kos. 🍜</p>
             <p class="footer-note">Gunakan aplikasi ini dengan bijak, bagikan ke teman kosanmu yang sedang krisis! #MahasiswaJogja</p>
         </footer>
-    </div>    <!-- Application Logic -->
+    </div>
+
+    <!-- SOS MODAL POPUP -->
+    <div class="sos-modal-overlay" id="sos-modal">
+        <div class="sos-modal-content">
+            <div class="sos-modal-header">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> TRANSMISI SINYAL DARURAT (SOS)</h3>
+                <button class="close-modal-btn" id="close-sos-btn">&times;</button>
+            </div>
+            <div class="sos-modal-body">
+                <p class="warning-alert">⚠️ <strong>Tingkat Kritis Terdeteksi!</strong> Pilih gaya pesan berikut untuk memancarkan kondisi keuanganmu saat ini. Angka dan hari terhitung otomatis dari input parameter.</p>
+                
+                <div class="sos-style-selector">
+                    <label>Pilih Gaya Pesan:</label>
+                    <div class="style-btns-row">
+                        <button class="style-tab active" data-style="lucu">Humoris / Halus</button>
+                        <button class="style-tab" data-style="akademik">Akademis / Formal</button>
+                        <button class="style-tab" data-style="ortu">Sopan (Ke Orang Tua)</button>
+                    </div>
+                </div>
+
+                <div class="sos-preview-container">
+                    <div class="sos-paper-preview">
+                        <div class="preview-ink" id="sos-preview-text">
+                            <!-- Generated Message preview text -->
+                        </div>
+                    </div>
+                    <button class="btn btn-copy" id="copy-sos-btn"><i class="fa-solid fa-copy"></i> Salin Teks Pesan</button>
+                </div>
+
+                <div class="sos-actions-row">
+                    <a href="#" target="_blank" class="btn btn-wa-share" id="wa-sos-btn"><i class="fa-brands fa-whatsapp"></i> Bagikan Langsung via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
     <script src="app.js"></script>
 </body>
 </html>
