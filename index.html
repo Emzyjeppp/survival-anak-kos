@@ -221,6 +221,32 @@
                             </div>
                         </div>
 
+                        <!-- FUTURE SIMULATION CARD (PREDICTIVE SAVING CALCULATOR) -->
+                        <div class="simulation-card">
+                            <div class="simulation-header">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>SIMULATOR PENGHEMATAN HARI ESOK</span>
+                            </div>
+                            <p class="sim-desc">Masukkan rencana penghematanmu besok untuk melihat pengaruhnya pada budget hari-hari berikutnya.</p>
+                            <div class="sim-inputs-row">
+                                <div class="sim-input-group">
+                                    <label>Jika besok hemat sebesar:</label>
+                                    <div class="sim-input-wrapper">
+                                        <span>Rp</span>
+                                        <input type="number" id="sim-save-amount" value="5000" min="0" step="1000">
+                                    </div>
+                                </div>
+                                <div class="sim-result-arrow">
+                                    <i class="fa-solid fa-circle-arrow-right"></i>
+                                </div>
+                                <div class="sim-result-group">
+                                    <span class="sim-result-label">Budget Harian Baru:</span>
+                                    <strong class="sim-result-value" id="sim-new-budget">Rp0</strong>
+                                    <span class="sim-result-diff" id="sim-budget-diff">(+Rp0)</span>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Days Grid -->
                         <div class="days-grid" id="days-grid">
                             <!-- Dynamic Day Cards will be inserted here -->

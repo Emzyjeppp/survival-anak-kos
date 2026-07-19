@@ -126,6 +126,10 @@ const totalSpentVal = document.getElementById("total-spent-val");
 const remainingBalanceVal = document.getElementById("remaining-balance-val");
 const resetJournalBtn = document.getElementById("reset-journal-btn");
 
+const simSaveAmount = document.getElementById("sim-save-amount");
+const simNewBudget = document.getElementById("sim-new-budget");
+const simBudgetDiff = document.getElementById("sim-budget-diff");
+
 const tipsContainer = document.getElementById("tips-container");
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabContents = document.querySelectorAll(".tab-content");
@@ -197,6 +201,12 @@ function setupEventListeners() {
             resetJournal();
         }
     });
+
+    if (simSaveAmount) {
+        simSaveAmount.addEventListener("input", () => {
+            recalculate();
+        });
+    }
 
     // TABS SYSTEM
     tabButtons.forEach(btn => {
@@ -508,10 +518,49 @@ function calculateJournalStatistics(initialCost) {
     });
     
     const remainingRealBalance = Math.max(0, appState.money - totalSpent);
+    const totalDays = appState.days;
+    const remainingDays = totalDays - daysSurvived;
     
-    daysSurvivedCount.innerText = `${daysSurvived} / ${appState.days}`;
+    daysSurvivedCount.innerText = `${daysSurvived} / ${totalDays}`;
     totalSpentVal.innerText = formatRupiah(totalSpent);
     remainingBalanceVal.innerText = formatRupiah(remainingRealBalance);
+
+    // Predictive Saving Simulator Calculation
+    if (simSaveAmount && simNewBudget && simBudgetDiff) {
+        const saveTarget = parseInt(simSaveAmount.value) || 0;
+        
+        // Baseline remaining daily budget
+        let baselineDaily = 0;
+        let newDaily = 0;
+        let diff = 0;
+        
+        if (remainingDays > 0) {
+            baselineDaily = remainingRealBalance / remainingDays;
+            
+            if (remainingDays > 1) {
+                // If we save money tomorrow, the saved money gets distributed to the *subsequent* days
+                // Tomorrow we spend: baselineDaily - saveTarget
+                // Leftover money is: remainingRealBalance - (baselineDaily - saveTarget) = baselineDaily * (remainingDays - 1) + saveTarget
+                // Distributed to (remainingDays - 1) days:
+                newDaily = (remainingRealBalance - (baselineDaily - saveTarget)) / (remainingDays - 1);
+            } else {
+                // If only 1 day left, saving tomorrow doesn't distribute to future days
+                newDaily = Math.max(0, baselineDaily - saveTarget);
+            }
+            diff = newDaily - baselineDaily;
+        }
+        
+        simNewBudget.innerText = formatRupiah(Math.round(newDaily));
+        simBudgetDiff.innerText = `(${diff >= 0 ? '+' : ''}${formatRupiah(Math.round(diff))})`;
+        
+        if (diff >= 0) {
+            simNewBudget.style.color = "var(--ink-safe)";
+            simBudgetDiff.style.color = "var(--ink-safe)";
+        } else {
+            simNewBudget.style.color = "var(--ink-extreme)";
+            simBudgetDiff.style.color = "var(--ink-extreme)";
+        }
+    }
 }
 
 // RENDER TIPS BASED ON ACTIVE STATE

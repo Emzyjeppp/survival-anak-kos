@@ -1513,6 +1513,125 @@ input:checked + .slider-toggle:before {
     box-shadow: 0 6px 12px rgba(37, 211, 102, 0.3);
 }
 
+/* ============================================================
+   FUTURE SIMULATION CARD
+   ============================================================ */
+.simulation-card {
+    background: var(--paper-alt);
+    border: 1px dashed var(--ink-soft);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.simulation-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--margin-red);
+    letter-spacing: 0.5px;
+}
+
+.sim-desc {
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+}
+
+.sim-inputs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--paper);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ink-mute);
+}
+
+.sim-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.sim-input-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+
+.sim-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--paper-alt);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+}
+
+.sim-input-wrapper span {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--margin-red);
+    margin-right: 4px;
+}
+
+.sim-input-wrapper input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.sim-result-arrow {
+    font-size: 20px;
+    color: var(--ink-mute);
+    display: flex;
+    align-items: center;
+}
+
+.sim-result-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: 1;
+}
+
+.sim-result-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+}
+
+.sim-result-value {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-safe);
+}
+
+.sim-result-diff {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-safe);
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .status-card.extreme,
