@@ -668,18 +668,39 @@ styleTabs.forEach(tab => {
 function updateSosMessage() {
     const cash = appState.money;
     const days = appState.days;
-    const dailyRaw = days > 0 ? Math.round(cash / days) : 0;
+    const mult = CITY_MULTIPLIERS[appState.city] || 1.0;
+    
+    // Recalculate initial groceries cost to match tab 1
+    let initialTotalCost = 0;
+    if (appState.hasRiceCooker && !appState.hasStock) {
+        const prices = {
+            beras: Math.round(24000 * mult),
+            telur: Math.round(15000 * mult),
+            mi: Math.round(10000 * mult)
+        };
+        const cost = prices.beras + prices.telur + prices.mi;
+        if (cash > cost) {
+            initialTotalCost = cost;
+        }
+    }
+    
+    const remainingLaukSum = Math.max(0, cash - initialTotalCost);
+    const dailyLaukSum = days > 0 ? Math.round(remainingLaukSum / days) : 0;
     const cityCapitalized = appState.city.charAt(0).toUpperCase() + appState.city.slice(1);
+    
+    // Label type (Lauk vs Makan)
+    const budgetLabel = appState.hasRiceCooker ? "lauk harian" : "makan harian";
+    const budgetDetailLabel = appState.hasRiceCooker ? "Budget lauk harian" : "Budget makan harian";
     
     let message = "";
     
     if (activeSosStyle === "lucu") {
-        message = `Panggilan darurat dari ${cityCapitalized}! 🚨\n\nInfo Keuangan Kos:\n• Sisa dana: ${formatRupiah(cash)}\n• Hari bertahan: ${days} hari lagi\n• Budget harian riil: ${formatRupiah(dailyRaw)} / hari\n\nKondisi saat ini sangat genting, mendekati mode puasa berturut-turut. Kalau dompetmu lagi tebal, pinjam dulu seratus ya? Nanti langsung diganti pas kiriman mendarat! 🙏😭 #SurvivalKos`;
+        message = `Panggilan darurat dari ${cityCapitalized}! 🚨\n\nInfo Keuangan Kos:\n• Sisa dana: ${formatRupiah(cash)}\n• Hari bertahan: ${days} hari lagi\n• ${budgetDetailLabel}: ${formatRupiah(dailyLaukSum)} / hari\n\nKondisi saat ini sangat genting, mendekati mode puasa berturut-turut. Kalau dompetmu lagi tebal, pinjam dulu seratus ya? Nanti langsung diganti pas kiriman mendarat! 🙏😭 #SurvivalKos`;
     } else if (activeSosStyle === "akademik") {
-        message = `Yth. Rekan Terdekat,\n\nBerdasarkan kalkulasi laporan neraca keuangan harian saya di ${cityCapitalized}, terdapat ketidakseimbangan likuiditas yang signifikan:\n• Sisa Saldo: ${formatRupiah(cash)}\n• Periode Bertahan: ${days} hari\n• Alokasi Dana Efektif: ${formatRupiah(dailyRaw)} / hari\n\nSehubungan dengan hal tersebut, apabila terdapat kelonggaran finansial, saya bermaksud mengajukan pinjaman jangka pendek sebesar Rp100.000 untuk menstabilkan konsumsi dasar. Atas perhatian dan bantuannya, saya ucapkan terima kasih.`;
+        message = `Yth. Rekan Terdekat,\n\nBerdasarkan kalkulasi laporan neraca keuangan harian saya di ${cityCapitalized}, terdapat ketidakseimbangan likuiditas yang signifikan:\n• Sisa Saldo: ${formatRupiah(cash)}\n• Periode Bertahan: ${days} hari\n• Alokasi Dana Efektif (${budgetLabel}): ${formatRupiah(dailyLaukSum)} / hari\n\nSehubungan dengan hal tersebut, apabila terdapat kelonggaran finansial, saya bermaksud mengajukan pinjaman jangka pendek sebesar Rp100.000 untuk menstabilkan konsumsi dasar. Atas perhatian dan bantuannya, saya ucapkan terima kasih.`;
     } else {
         // ortu
-        message = `Assalamualaikum Wr. Wb. Ibu/Bapak,\n\nSemoga Ibu dan Bapak selalu dalam keadaan sehat dan dilancarkan rezekinya. Aamiin.\n\nSekadar mengabarkan kondisi di kos ${cityCapitalized}, saat ini sisa uang bulanan tinggal ${formatRupiah(cash)} untuk digunakan selama ${days} hari ke depan (sekitar ${formatRupiah(dailyRaw)} per hari).\n\nJika ada kelonggaran rezeki, mohon bantuan kirimannya dipercepat sedikit nggih Pak/Bu. Mohon maaf mengganggu waktunya, terima kasih banyak sebelumnya.`;
+        message = `Assalamualaikum Wr. Wb. Ibu/Bapak,\n\nSemoga Ibu dan Bapak selalu dalam keadaan sehat dan dilancarkan rezekinya. Aamiin.\n\nSekadar mengabarkan kondisi di kos ${cityCapitalized}, saat ini sisa uang bulanan tinggal ${formatRupiah(cash)} untuk digunakan selama ${days} hari ke depan (sekitar ${formatRupiah(dailyLaukSum)} per hari setelah disisihkan untuk kebutuhan ${budgetLabel}).\n\nJika ada kelonggaran rezeki, mohon bantuan kirimannya dipercepat sedikit nggih Pak/Bu. Mohon maaf mengganggu waktunya, terima kasih banyak sebelumnya.`;
     }
     
     sosPreviewText.innerText = message;
