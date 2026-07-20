@@ -735,3 +735,155 @@ function formatRupiah(number) {
         maximumFractionDigits: 0
     }).format(number);
 }
+
+// ============================================================
+// DECISION WHEEL (MAKAN APA?) LOGIC
+// ============================================================
+const WHEEL_ITEMS = [
+    { name: "Indomie Rebus + Telur", basePrice: 8000, desc: "Penyelamat klasik tanggal tua. Kuah hangat gurih penenang jiwa lara." },
+    { name: "Nasi Rames Sayur Lodeh", basePrice: 6000, desc: "Sehat, murah, berserat. Minta siram kuah lodeh banjir agar makin nikmat." },
+    { name: "Nasi Kucing + Gorengan", basePrice: 5000, desc: "Menu andalan angkringan. Porsi kecil tapi nendang jika ditambah sate usus." },
+    { name: "Nasi Putih + Telur Dadar", basePrice: 7000, desc: "Protein hewani terjangkau. Tambahkan sedikit kecap manis di atas telur hangat." },
+    { name: "Promag + Air Putih Hangat", basePrice: 500, desc: "Menu legendaris pertahanan terakhir ketika dompet benar-benar Rp0." },
+    { name: "Nasi Goreng Burjo Polos", basePrice: 10000, desc: "Mewah di saat krisis. Karbohidrat melimpah digoreng gurih khas abang burjo." },
+    { name: "Nasi Putih Kuah Banjir", basePrice: 3000, desc: "Hemat ekstrem! Hanya beli nasi putih lalu minta disiram kuah sop dan rendang." },
+    { name: "Tahu Tempe Bacem", basePrice: 4000, desc: "Menu manis gurih kaya protein nabati peneman nasi putih hangat di kos." }
+];
+
+const wheelCanvas = document.getElementById("wheel-canvas");
+const spinBtn = document.getElementById("spin-wheel-btn");
+const wheelMenuTitle = document.getElementById("wheel-menu-title");
+const wheelMenuPrice = document.getElementById("wheel-menu-price");
+const wheelMenuDesc = document.getElementById("wheel-menu-desc");
+const wheelResultCard = document.getElementById("wheel-result-card");
+
+let wheelColors = ["#eae6dd", "#e2dbcc", "#d5cdbd", "#bd4c1b", "#2f6b4f", "#b23b2e", "#f2c230", "#6c6250"];
+let currentAngle = 0;
+let isSpinning = false;
+
+// Draw the static wheel initially
+if (wheelCanvas) {
+    drawWheel();
+    
+    // Redraw if tab is switched to wheel
+    const wheelTabBtn = document.querySelector("[data-tab='tab-wheel']");
+    if (wheelTabBtn) {
+        wheelTabBtn.addEventListener("click", () => {
+            setTimeout(drawWheel, 100);
+        });
+    }
+}
+
+function drawWheel() {
+    if (!wheelCanvas) return;
+    const ctx = wheelCanvas.getContext("2d");
+    const size = wheelCanvas.width;
+    const center = size / 2;
+    const radius = center - 6;
+    const sliceAngle = (2 * Math.PI) / WHEEL_ITEMS.length;
+
+    ctx.clearRect(0, 0, size, size);
+
+    WHEEL_ITEMS.forEach((item, index) => {
+        const angle = currentAngle + index * sliceAngle;
+        
+        // Draw sector slice
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, angle, angle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[index % wheelColors.length];
+        ctx.fill();
+        ctx.strokeStyle = "#26201A";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Draw sector text label
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(angle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = (ctx.fillStyle === "#bd4c1b" || ctx.fillStyle === "#2f6b4f" || ctx.fillStyle === "#b23b2e" || ctx.fillStyle === "#6c6250") ? "#f8f3e6" : "#26201A";
+        ctx.font = "bold 9px 'Lora', serif";
+        
+        // Limit string size for small slices
+        let name = item.name;
+        if (name.length > 18) name = name.substring(0, 16) + "...";
+        ctx.fillText(name, radius - 15, 3);
+        ctx.restore();
+    });
+
+    // Draw center pin ring
+    ctx.beginPath();
+    ctx.arc(center, center, 14, 0, 2 * Math.PI);
+    ctx.fillStyle = "#f8f3e6";
+    ctx.fill();
+    ctx.strokeStyle = "#26201A";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+}
+
+if (spinBtn) {
+    spinBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        isSpinning = true;
+        spinBtn.disabled = true;
+        wheelResultCard.classList.remove("active-result");
+        wheelMenuTitle.innerText = "Memutar...";
+        wheelMenuPrice.innerText = "-";
+        wheelMenuDesc.innerText = "Memilih menu terbaik untuk kantongmu...";
+
+        const spinDuration = 4000; // 4 seconds animation
+        const startTimestamp = performance.now();
+        const baseSpins = 4 + Math.random() * 4; // rotate 4 to 8 times
+        const targetRotation = baseSpins * 2 * Math.PI;
+        const initialAngle = currentAngle;
+
+        function animate(timestamp) {
+            const elapsed = timestamp - startTimestamp;
+            const progress = Math.min(elapsed / spinDuration, 1);
+            
+            // Ease-out cubic formula
+            const ease = 1 - Math.pow(1 - progress, 3);
+            currentAngle = initialAngle + ease * targetRotation;
+            drawWheel();
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                finalizeSpin();
+            }
+        }
+        requestAnimationFrame(animate);
+    });
+}
+
+function finalizeSpin() {
+    isSpinning = false;
+    spinBtn.disabled = false;
+
+    const sliceAngle = (2 * Math.PI) / WHEEL_ITEMS.length;
+    // Normalize currentAngle to 0 - 2PI
+    const normAngle = (currentAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    
+    // The pointer points downwards (which is at 1.5 * Math.PI or -Math.PI/2 relative to canvas drawing angles)
+    // To match canvas rotation: pointer position index calculations
+    const pointerOffset = 1.5 * Math.PI; 
+    let itemIndex = Math.floor((pointerOffset - normAngle + 2 * Math.PI) % (2 * Math.PI) / sliceAngle);
+    if (itemIndex < 0 || itemIndex >= WHEEL_ITEMS.length) {
+        itemIndex = 0;
+    }
+
+    const selected = WHEEL_ITEMS[itemIndex];
+    const mult = CITY_MULTIPLIERS[appState.city] || 1.0;
+    const finalPrice = Math.round(selected.basePrice * mult);
+
+    // Apply active-result stamp pop
+    wheelResultCard.classList.add("active-result");
+    
+    // Update texts
+    wheelMenuTitle.innerText = selected.name;
+    wheelMenuPrice.innerText = formatRupiah(finalPrice);
+    wheelMenuDesc.innerText = selected.desc;
+}
+

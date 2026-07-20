@@ -154,6 +154,7 @@
                     <button class="tab-btn active" data-tab="tab-shopping"><i class="fa-solid fa-cart-shopping"></i> Rencana Belanja</button>
                     <button class="tab-btn" data-tab="tab-journal"><i class="fa-solid fa-calendar-check"></i> Jurnal Tracker</button>
                     <button class="tab-btn" data-tab="tab-tips"><i class="fa-solid fa-lightbulb"></i> Tips Survival</button>
+                    <button class="tab-btn" data-tab="tab-wheel"><i class="fa-solid fa-spinner"></i> Makan Apa?</button>
                 </div>
 
                 <!-- TAB CONTENT -->
@@ -260,6 +261,33 @@
                         
                         <div class="tips-grid" id="tips-container">
                             <!-- Dynamic tips based on survival mode -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: DECISION WHEEL (RODA MAKAN APA) -->
+                    <div class="tab-content" id="tab-wheel">
+                        <h3><i class="fa-solid fa-spinner"></i> Roda Keputusan: Makan Apa Hari Ini?</h3>
+                        <p class="section-desc">Bingung mau hemat makan apa hari ini? Putar roda keberuntungan kuliner tanggal tua ini untuk memutuskannya secara adil!</p>
+                        
+                        <div class="wheel-layout">
+                            <div class="wheel-box">
+                                <div class="wheel-container">
+                                    <div class="wheel-pointer"><i class="fa-solid fa-caret-down"></i></div>
+                                    <canvas id="wheel-canvas" width="300" height="300"></canvas>
+                                </div>
+                                <button id="spin-wheel-btn" class="btn btn-spin"><i class="fa-solid fa-rotate"></i> PUTAR RODA</button>
+                            </div>
+                            
+                            <div class="wheel-result-section">
+                                <div class="stamped-result-card" id="wheel-result-card">
+                                    <div class="stamp-ink-border">
+                                        <span class="stamp-lbl">KEPUTUSAN RODA:</span>
+                                        <h4 class="stamp-menu-title" id="wheel-menu-title">Tunggu Diputar...</h4>
+                                        <span class="stamp-menu-price" id="wheel-menu-price">-</span>
+                                        <p class="stamp-menu-desc" id="wheel-menu-desc">Tekan tombol putar di sebelah kiri untuk menentukan menu survival-mu hari ini.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
